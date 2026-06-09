@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>秋山有度 - 咖啡馆视觉输出参考</title>
+<style>
+  :root {
+    --bg: #f5f0eb;
+    --sidebar-bg: #2c2416;
+    --sidebar-text: #c4b89a;
+    --sidebar-active: #e8d5b0;
+    --card-bg: #fff;
+    --text: #2c2416;
+    --text-light: #6b5e4a;
+    --accent: #8b6f47;
+    --tag-bg: #f0e8db;
+    --shadow: 0 2px 16px rgba(0,0,0,0.06);
+    --radius: 12px;
+    --font: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: var(--font); background: var(--bg); color: var(--text); display: flex; height: 100vh; overflow: hidden; }
+  .sidebar { width: 220px; min-width: 220px; background: var(--sidebar-bg); display: flex; flex-direction: column; overflow-y: auto; z-index: 10; }
+  .sidebar-header { padding: 28px 20px 16px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.06); flex-shrink: 0; }
+  .sidebar-header .brand { font-size: 14px; color: var(--sidebar-active); font-weight: 600; letter-spacing: 3px; }
+  .sidebar-header .tagline { font-size: 11px; color: var(--sidebar-text); margin-top: 4px; opacity: 0.7; letter-spacing: 2px; }
+  .sidebar-nav { flex: 1; overflow-y: auto; padding: 4px 0; }
+  .sidebar-nav::-webkit-scrollbar { width: 3px; }
+  .sidebar-nav::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+  .nav-item { display: flex; align-items: center; gap: 8px; padding: 10px 20px; cursor: pointer; color: var(--sidebar-text); font-size: 12.5px; transition: all 0.2s; border-left: 3px solid transparent; user-select: none; letter-spacing: 1px; }
+  .nav-item:hover { background: rgba(255,255,255,0.04); color: #e0d5c0; }
+  .nav-item.active { background: rgba(255,255,255,0.08); color: var(--sidebar-active); border-left-color: var(--sidebar-active); font-weight: 600; }
+  .nav-item .count { margin-left: auto; font-size: 10px; background: rgba(255,255,255,0.1); padding: 2px 7px; border-radius: 10px; color: var(--sidebar-text); }
+  .nav-item.active .count { background: rgba(232,213,176,0.2); color: var(--sidebar-active); }
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .main-header { padding: 20px 32px; text-align: center; flex-shrink: 0; border-bottom: 1px solid rgba(0,0,0,0.06); background: rgba(255,255,255,0.3); backdrop-filter: blur(10px); }
+  .main-header h1 { font-size: 20px; font-weight: 700; letter-spacing: 5px; color: var(--text); }
+  .main-header .subtitle { font-size: 11px; color: var(--text-light); margin-top: 2px; letter-spacing: 3px; }
+  .content-area { flex: 1; overflow-y: auto; padding: 24px 28px 40px; }
+  .content-area::-webkit-scrollbar { width: 6px; }
+  .content-area::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.1); border-radius: 3px; }
+  .category-title { font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 4px; letter-spacing: 2px; }
+  .category-desc { font-size: 13px; color: var(--text-light); margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid rgba(0,0,0,0.06); }
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 20px; }
+  .card { background: var(--card-bg); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); transition: transform 0.2s, box-shadow 0.2s; }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(0,0,0,0.1); }
+  .card-image-wrap { position: relative; width: 100%; aspect-ratio: 4/3; overflow: hidden; cursor: zoom-in; background: #e8e4df; }
+  .card-image-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s; }
+  .card-image-wrap:hover img { transform: scale(1.05); }
+  .card-image-wrap .zoom-hint { position: absolute; top: 12px; right: 12px; background: rgba(0,0,0,0.5); color: #fff; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; opacity: 0; transition: opacity 0.2s; }
+  .card-image-wrap:hover .zoom-hint { opacity: 1; }
+
+  .card-body { padding: 16px; }
+  .card-store { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .card-platform { display: inline-block; font-size: 10px; padding: 2px 8px; border-radius: 4px; margin-bottom: 8px; font-weight: 500; }
+  .platform-xiaohongshu { background: #ffe0e0; color: #c04040; }
+  .platform-douyin { background: #e0e0e0; color: #333; }
+  .platform-dianping { background: #fff3d6; color: #b87a0a; }
+  .platform-instagram { background: #f0e0ff; color: #7b3fa3; }
+  .platform-pinterest { background: #ffe0e8; color: #c04060; }
+  .platform-website { background: #e0ecff; color: #3b5fa0; }
+  .platform-behance { background: #d6e8ff; color: #2050a0; }
+  .platform-dezeen { background: #e8e8e8; color: #333; }
+  .card-desc { font-size: 12px; color: var(--text-light); line-height: 1.6; }
+  .card-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .card-tag { font-size: 10px; padding: 3px 8px; border-radius: 10px; background: var(--tag-bg); color: var(--accent); }
+
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 1000; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+  .modal-overlay.active { opacity: 1; pointer-events: auto; }
+  .modal-content { position: relative; max-width: 90vw; max-height: 90vh; display: flex; flex-direction: column; align-items: center; }
+  .modal-content img { max-width: 90vw; max-height: 80vh; object-fit: contain; border-radius: 4px; }
+  .modal-info { color: #ccc; font-size: 14px; margin-top: 12px; text-align: center; }
+  .modal-close { position: absolute; top: -40px; right: 0; background: none; border: none; color: #fff; font-size: 32px; cursor: pointer; line-height: 1; opacity: 0.7; transition: opacity 0.2s; }
+  .modal-close:hover { opacity: 1; }
+  @media (max-width: 768px) {
+    body { flex-direction: column; }
+    .sidebar { width: 100%; min-width: 100%; max-height: 130px; flex-shrink: 0; }
+    .sidebar-nav { display: flex; overflow-x: auto; overflow-y: hidden; padding: 6px 10px; gap: 2px; }
+    .nav-item { flex-shrink: 0; padding: 8px 12px; font-size: 11px; border-left: none; border-bottom: 2px solid transparent; white-space: nowrap; }
+    .nav-item.active { border-left: none; border-bottom-color: var(--sidebar-active); }
+    .nav-item .count { display: none; }
+    .cards-grid { grid-template-columns: 1fr; }
+    .main-header h1 { font-size: 16px; letter-spacing: 3px; }
+  }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-header">
+    <div class="brand">秋山有度</div>
+    <div class="tagline">情绪无束</div>
+  </div>
+  <nav class="sidebar-nav" id="sidebarNav"></nav>
+</aside>
+
+<main class="main">
+  <div class="main-header">
+    <h1>咖啡馆视觉输出</h1>
+    <div class="subtitle">COFFEE VISUAL REFERENCE BOARD</div>
+  </div>
+  <div class="content-area" id="contentArea"></div>
+</main>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-content">
+    <button class="modal-close" id="modalClose">&times;</button>
+    <img id="modalImg" src="" alt="">
+    <div class="modal-info" id="modalInfo"></div>
+  </div>
+</div>
+
+<script>
+var PEX_POOL = ['pexels-3747568.jpg','pexels-374040.jpg','pexels-302902.jpg','pexels-1695052.jpg','pexels-312418.jpg','pexels-324028.jpg','pexels-3747577.jpg','pexels-302896.jpg','pexels-683772.jpg','pexels-1695053.jpg','pexels-3747569.jpg','pexels-302897.jpg','pexels-312419.jpg','pexels-302898.jpg','pexels-324030.jpg','pexels-1695054.jpg','pexels-1695056.jpg','pexels-302904.jpg','pexels-302905.jpg','pexels-302899.jpg','pexels-302900.jpg','pexels-302901.jpg','pexels-302903.jpg','pexels-302906.jpg'];
+var PEX_IDX = 0;
+var PEX = function(id){ var img = 'images/' + PEX_POOL[PEX_IDX % PEX_POOL.length]; PEX_IDX++; return img; };
+var categories = [
+  {
+    id: 'uniform', label: '工服 / 围裙设计',
+    desc: '咖啡师、服务员的日常工服与围裙，体现品牌气质与调性，是顾客对品牌的第一印象',
+    items: [
+      { img: 'images/4.png', store: 'GOODate 山西太原', source: '小红书 · 太原', desc: '基础黑色短袖搭配原色丹宁半身围裙，胸前印有简约白色logo，后背印涂鸦与标语“Have a GOODate”，围裙口袋复刻同款趣味卡通线条图案。深牛仔蓝围裙与黑T撞色柔和，可爱涂鸦元素增添松弛治愈的市井咖啡氛围。', tags: ['原色丹宁围裙','卡通涂鸦印花','黑白简约工服','社区治愈风','趣味标语设计'] },
+      { img: 'images/3.png', store: 'TAC COFFEE 广州番禺', source: '小红书 · 广州', desc: '纯黑重磅棉短袖搭配同色系长款帆布围裙，左胸口印有白色TAC品牌logo，衣身侧边印有英文标语TALBIT AND CHARACTER，背后印有显眼STAFF。整套黑色工服在浅素空间里利落高级，低调又极具辨识度。', tags: ['纯黑工服','极简工业风','黑色帆布围裙'] },
+      { img: 'images/1.png', store: 'Onibus Coffee 东京中目黑', source: 'Instagram · 日本', desc: '日系最受好评的咖啡围裙之一——卡其色帆布配皮质logo标贴，细节极精致。围裙版型宽松自然，搭配白T恤或条纹衬衫都好看，是"不经意间的好品味"。', tags: ['卡其色','皮质标','宽松版型','日系自然'] },
+      { img: 'images/2.png', store: 'Koffee Mameya 东京表参道', source: 'Instagram · 日本', desc: '白衬衫+黑色领带+深灰围裙，药剂师风格的极简制服。没有logo没有多余装饰，用专业感和仪式感说话，是"咖啡朝圣地"的视觉符号。', tags: ['药剂师风','白衬衫黑领带','无logo','仪式感'] },
+      { img: 'images/5.png', store: 'FPS小众社区咖啡店', source: '小红书 · 国内', desc: '复古棕调厚款背带式工装围裙，双口袋设计表面装饰多款可爱趣味徽章贴布，搭配简约白衬衫叠穿黑色高领内搭，复古氛围感拉满。店内是温柔奶油复古社区风，墙面置物架摆放立体FPS字母灯、咖啡豆袋与绿植摆件，暖光衬得棕围裙柔和治愈，随性徽章设计自带松弛随性的文艺感。', tags: ['棕褐背带围裙','徽章贴布装饰','复古工装风','社区文艺咖啡','叠穿搭配'] },
+    ]
+  },
+  {
+    id: 'cups', label: '咖啡杯 / 酒杯选品',
+    desc: '堂食杯、外带杯、酒杯、杯套等器皿选品参考，出片的核心道具，直接影响社交传播',
+    items: [
+      { img: 'images/6.png', store: '%Arabica 全球门店标志杯', source: '小红书 · 全球', desc: '纯白杯身+黑色%logo+牛皮纸隔热套，全球打卡必备。杯型修长优雅，握持比例极佳，是Instagram上出镜率最高的咖啡杯之一。简单到极致，但就是让人想拍照。', tags: ['白杯%logo','牛皮纸套','全球打卡','极简符号'] },
+      { img: 'images/7.png', store: 'Blue Bottle Coffee 标志杯', source: '小红书 · 上海/东京', desc: '经典蓝瓶白杯+蓝色logo印字，搭配木质杯托。蓝白配色在镜头前干净利落，木质托盘的加入让画面有了层次和温度。小红书出片率最高的咖啡杯之一。', tags: ['蓝白配色','木托','层次感','高辨识度'] },
+      { img: 'images/8.png', store: 'M Stand 曲奇拿铁杯', source: '小红书 · 全国', desc: '现象级产品——用曲奇做成的可食用咖啡杯，内壁涂巧克力防漏。喝完咖啡直接吃杯子，创意和视觉冲击力拉满，在小红书刷屏级传播，重新定义了"咖啡杯"。', tags: ['曲奇杯','可食用','刷屏传播','颠覆性创意'] },
+      { img: 'images/9.png', store: '上山喝茶 云南门店', source: '小红书 · 云南', desc: '轻薄透亮直身玻璃杯，黑细边杯口搭配极简白色logo，下方印简约小字“上山喝茶”。杯型圆润握感舒适，户外临湖取景时玻璃质感与山林水景相融，极简东方山形符号呼应品牌山野饮茶的核心理念。', tags: ['直身玻璃杯','山野茶饮','户外出片杯具'] },
+      { img: 'images/10.png', store: '景德镇手作陶瓷杯具', source: '小红书 · 江西景德镇', desc: '手工窑变粗陶马克杯，手拉坯留存自然旋纹肌理，浅米斑驳哑光釉面，杯身浮雕立体“秋山社”品牌字样。质朴侘寂手作质感，粗陶壁厚隔热，', tags: ['景德镇手作','窑变粗陶','浮雕文字杯','侘寂素色','茶饮咖啡两用杯'] },
+      { img: 'images/11.png', store: '歇兮 品牌可降解纸浆纸杯', source: '小红书 · 国内', desc: '环保可降解纸浆材质一次性纸杯，哑光米白肌理自带手工锤纹质感，杯身印logo。', tags: ['可降解纸浆','纸杯','环保外带杯','质感'] },
+      { img: 'images/12.png', store: '上山喝茶', source: '小红书 · 云南', desc: '两款品牌外带出品杯，其一为深灰撞米白双层隔热纸杯，杯身印logo，搭配黑色翻盖杯盖，低调沉稳适配热饮；另一款为同款直身塑料杯，套搭米白纸质杯套，冷饮用杯。', tags: ['冷热双款杯具','手绘插画杯套','双层隔热纸杯'] },
+      { img: 'images/13.png', store: '通用专业鸡尾酒杯具套装', source: '小红书 · 国内', desc: '多款经典加厚无铅玻璃调酒器皿，适配不同品类特调饮品。', tags: ['鸡尾酒杯','马天尼杯','蝶形香槟杯','古典杯','白兰地杯','飓风杯'] },
+    ]
+  },
+  {
+    id: 'packaging', label: '周边设计',
+    desc: '帆布袋、徽章、贴纸、T恤、保温杯等品牌衍生品，是品牌资产的延伸和私域变现的重要载体',
+    items: [
+      { img: 'images/14.png', store: 'Seesaw Coffee 外带系统', source: '小红书 · 上海', desc: '牛皮纸色外带袋+深绿logo+瓦楞杯托，温暖自然。封口贴每季更新插画主题（花/水果/艺术家联名），小小贴纸成为用户期待的季节性惊喜，成本极低但传播价值极高。', tags: ['牛皮纸','绿标','季节封口贴','低成本高传播'] },
+      { img: 'images/15.png', store: 'Blue Bottle 蓝瓶咖啡', source: '小红书 · 国内', desc: '品牌全套系列陶瓷与玻璃器具，标志性浅蓝色瓶身logo贯穿全系列。多色哑光陶瓷马克杯搭配同色系锥形手冲滤杯；构建辨识度极强的简约日系咖啡空间视觉体系。', tags: ['Blue Bottle蓝瓶','品牌全套器具','手冲滤杯','极简咖啡器具','统一品牌视觉'] },
+      { img: 'images/16.png', store: '%Arabica 极简包装系统', source: '小红书 · 全球', desc: '纯白外带袋+黑色%logo，杯子、杯套、袋子全部统一白色+黑色logo的极简组合。材质厚实有质感，拿在手里简洁有力，是"少即是多"的包装教科书。', tags: ['纯白极简','%logo统一','材质质感','少即是多'] },
+
+    ]
+  },
+  {
+    id: 'napkin', label: '餐巾纸 / 纸巾设计',
+    desc: 'logo纸巾、湿巾、餐垫纸、杯垫等纸质消耗品的设计，小物件出大效果',
+    items: [
+      { img: PEX(312418), store: '%Arabica 压印纸巾', source: '小红书 · 日本', desc: '纯白纸巾上压印%logo（无油墨），低调却不失质感。纸巾折叠后放在木托盘上，与白杯+牛皮纸套组成完整画面。压印工艺的凹凸质感在侧光下特别好看。', tags: ['压印logo','无油墨','凹凸质感','侧光'] },
+      { img: PEX(1695052), store: 'M Stand 定制餐垫纸', source: '小红书 · 上海', desc: '每季更换的定制餐垫纸：印有品牌slogan+当季主题插画+产品信息。顾客自然放在桌上拍照时，餐垫纸自然入镜成为免费广告牌。设计巧思让消耗品变成传播媒介。', tags: ['定制餐垫','季节更换','slogan+插画','传播媒介'] },
+      { img: PEX(302902), store: 'Blue Bottle 蓝标纸巾+木托', source: '小红书 · 上海', desc: '蓝色logo印在白色纸巾上，放置在标志性木托盘上。极简但有记忆点，蓝白配色在暗色木质桌上格外醒目。纸巾+杯子+木托的三层构图是蓝瓶的经典画面。', tags: ['蓝白配','木托盘','三层构图','经典画面'] },
+      { img: PEX(324028), store: 'Fritz Coffee 海豹纸巾', source: '小红书 · 韩国', desc: '可爱海豹logo印在牛皮纸色纸巾上，图案萌到让人舍不得用。韩系咖啡店纸巾设计的标杆——让最不起眼的消耗品也变得值得拍照分享。', tags: ['海豹logo','牛皮纸色','萌系','舍不得用'] },
+      { img: PEX(302896), store: 'Seesaw 绿标+季节插画纸巾', source: '小红书 · 多城', desc: '绿色logo纸巾+每季更新的封口贴插画。纸巾虽然是消耗品，但Seesaw坚持每季更换设计，让熟客每次来都有"发现新东西"的小惊喜。', tags: ['绿标','季节插画','小惊喜','持续更新'] },
+      { img: PEX(3747568), store: 'Onibus Coffee 卡其色纸巾', source: 'Instagram · 日本', desc: '卡其色纸巾+深棕色logo，配色与店内的木质调空间完全一致。纸巾不只是功能性物品，而是空间色彩系统的一部分。日式设计的"整体感"体现得淋漓尽致。', tags: ['卡其色','空间同色系','整体感','日式'] },
+      { img: PEX(683772), store: 'Fuglen 东京 报纸风餐垫', source: 'Instagram · 日本/挪威', desc: '用旧报纸风格设计的餐垫纸，上面印有咖啡知识小故事+Fuglen历史。顾客边喝咖啡边"读报纸"，等待时间变成了品牌教育时间。北欧复古调性自然融入。', tags: ['旧报纸风','咖啡故事','品牌教育','北欧复古'] },
+      { img: PEX(374040), store: 'Koffee Mameya 和纸杯垫', source: 'Instagram · 日本', desc: '使用日本传统和纸制作的杯垫，质感温润吸水性好。上面盖有门店印章（每次不同），杯垫本身就可以作为纪念品带走。传统工艺+现代咖啡的完美结合。', tags: ['和纸杯垫','门店印章','可带走','传统工艺'] },
+      { img: PEX(1695053), store: 'La Cabra 极简黑标纸巾', source: 'Instagram · 丹麦', desc: '白色纸巾+单色极简logo，没有任何多余信息。北欧"少即是多"哲学贯彻到底——纸巾的存在感降到最低，但在需要时它就在那里。', tags: ['黑标极简','无多余信息','北欧哲学','存在感低'] },
+      { img: PEX(312419), store: 'Nod Cafe 上海 霓虹餐垫', source: '小红书 · 上海', desc: '印有霓虹灯管风格slogan的黑色餐垫纸，与店内的极繁主义空间风格高度一致。黑底+荧光色字体的组合在咖啡杯旁边形成强烈的视觉对比。', tags: ['霓虹风格','荧光字','黑底','极繁主义'] }
+    ]
+  },
+  {
+    id: 'merch', label: '周边产品',
+    desc: '帆布袋、徽章、贴纸、T恤、保温杯等品牌衍生品，是品牌资产的延伸和私域变现的重要载体',
+    items: [
+      { img: PEX(1695052), store: '三顿半 返航计划限定周边', source: '小红书 · 全国', desc: '返航计划的周边是所有咖啡品牌的标杆：徽章、贴纸、钥匙扣、收纳盒、滑板...每季不同主题，用空罐积分兑换。周边设计延续数字杯超级符号，粉丝收集成瘾。', tags: ['返航限定','积分兑换','收集体系','超级符号延展'] },
+      { img: PEX(302896), store: '永璞咖啡 石端正IP系列', source: '小红书 · 全国', desc: '石狮子IP延展到全品类：帆布袋、保温杯、徽章、杯垫、雨伞。萌趣美学统一输出，联名款（Hello Kitty/村上春树/上海美术电影制片厂）是收藏级周边。', tags: ['IP全品类','萌趣美学','联名收藏','石端正宇宙'] },
+      { img: PEX(324028), store: '%Arabica 门店限定帆布袋', source: '小红书 · 全球', desc: '纯白帆布袋+黑色%logo，极简到极致。但每个城市/门店都有独家配色限定款（京都墨绿、香港米黄、上海靛蓝），使得收集各城市帆布袋成为粉丝的旅行任务。', tags: ['帆布袋','城市限定','%logo','旅行收集'] },
+      { img: PEX(312418), store: 'Blue Bottle 周边全系列', source: '小红书 · 全球', desc: '蓝瓶马克杯是最受欢迎的入门周边，此外还有手冲壶、帆布袋、T恤、帽子、咖啡豆罐...每一件都贯彻品牌极简美学，甚至比很多设计品牌的产品更有设计感。', tags: ['马克杯','手冲壶','全品类','设计感>设计品牌'] },
+      { img: PEX(3747568), store: 'Seesaw 艺术家联名系列', source: '小红书 · 多城', desc: '与独立插画师/设计师合作的限定杯套、贴纸、明信片、帆布袋。每季更换合作艺术家，保持新鲜感。联名周边成为私域运营的重要抓手——想要限定周边？先消费。', tags: ['艺术家联名','每季更换','私域抓手','限定策略'] },
+      { img: PEX(683772), store: 'M Stand 银感冷调周边', source: '小红书 · 上海', desc: '银色保温杯、金属杯套、冷灰色帆布袋，延续品牌的冷感工业美学。周边设计不跟风"可爱""温暖"，坚持品牌自身的冷调气质，反而在市场中脱颖而出。', tags: ['银灰色系','冷感美学','品牌一致性','不跟风'] },
+      { img: PEX(374040), store: 'Onibus Coffee 日本 杯垫+布袋', source: '小红书 · 日本', desc: '卡其色帆布袋+皮质logo标，与围裙设计一脉相承。杯垫套装采用日本传统织物，每片花纹不同。周边不是"顺便做做"，而是品牌视觉系统的重要延伸。', tags: ['帆布袋+皮标','传统织物杯垫','品牌延伸','日式品质'] },
+      { img: PEX(1695053), store: 'Fuglen 复古托特包', source: 'Instagram · 挪威/日本', desc: '厚实帆布+复古配色的托特包，印有Fuglen经典logo和"Oslo-Tokyo"字样。包型宽大实用，做旧感设计让它越用越好看，是真正会日常使用的周边。', tags: ['托特包','复古配色','Oslo-Tokyo','实用设计'] },
+      { img: PEX(302902), store: 'Koffee Mameya 清酒瓶套装', source: 'Instagram · 日本', desc: '将冷萃咖啡装入定制清酒瓶+配套小杯，作为礼品套装出售。瓶身设计优雅克制，喝完咖啡后瓶子可以继续当花瓶或清酒瓶使用，实现了"周边=长期品牌触点"。', tags: ['清酒瓶套装','礼品属性','长期触点','二次使用'] },
+      { img: PEX(312419), store: 'O.P.S. Cafe 季节海报明信片', source: '小红书 · 上海', desc: '每季特调菜单海报做成明信片套装（6张/套），可单独购买也可随咖啡赠送。凸版印刷+手工纸，质感极好。收集O.P.S.各季明信片是上海咖啡爱好者的习惯。', tags: ['明信片套装','凸版印刷','季节收集','咖啡爱好者'] }
+    ]
+  },
+  {
+    id: 'crm', label: '私域活动内容',
+    desc: '社群运营、线下活动、会员体系的视觉呈现，内容多元性与细节的充分展示',
+    items: [
+      { img: PEX(1695052), store: '三顿半 返航计划（第8季）', source: '小红书 · 全国30+城市', desc: '国内最成功的咖啡私域活动IP。用户收集空罐→小程序预约返航点→线下兑换限定周边/咖啡。每季在不同城市设置"返航点"（合作咖啡馆/书店/买手店），活动视觉统一输出，从海报到物料到空间布置，仪式感拉满。第8季覆盖全国30+城市，用户参与度极高。', tags: ['返航计划','空罐回收','30+城市','仪式感','用户共创'] },
+      { img: PEX(302896), store: '永璞咖啡 石端正线下见面会', source: '小红书 · 上海/杭州', desc: 'IP角色石端正从线上走到线下的见面会：巨型石端正玩偶+限定下午茶+专属伴手礼+互动游戏。活动物料（签到墙、打卡点、甜品台）全部围绕石端正IP展开，视觉统一度极高。用户拍照发朋友圈是免费的二次传播。', tags: ['IP线下化','见面会','沉浸体验','二次传播'] },
+      { img: PEX(324028), store: 'Seesaw Coffee 会员杯测日', source: '小红书 · 多城', desc: '每月固定的会员专属活动：新产品杯测+手冲教学+咖啡知识分享。活动海报采用手绘插画风格，现场布置细节丰富（花艺+产品陈列+光源布置），朋友圈传播率极高。', tags: ['会员专属','杯测教学','手绘海报','月度固定'] },
+      { img: PEX(312418), store: 'M Stand 新品品鉴会+邀请函', source: '小红书 · 上海', desc: '新品发布会采用实体邀请函（质感特种纸+火漆印章+手工编号），仪式感拉满。品鉴会现场设置装置艺术打卡点+限定空间体验。每一个细节都经得起镜头特写。', tags: ['实体邀请函','火漆印章','装置艺术','细节控'] },
+      { img: PEX(3747568), store: 'O.P.S. Cafe 季节限定品鉴会', source: '小红书 · 上海', desc: '每季特调发布时举办限定品鉴，名额在小程序秒空。从邀请函到品鉴卡到现场花艺到音乐选择，每个环节都精雕细琢。与其说是品鉴会，不如说是一场沉浸式感官体验。', tags: ['限定品鉴','秒空','全感官','沉浸式'] },
+      { img: PEX(683772), store: 'Blue Bottle 杯测分享会', source: '小红书 · 上海/东京', desc: '蓝瓶定期举办的杯测活动，空间布置保持品牌一贯的极简美学。杯测台上的豆卡、杯具、评分表都是精心设计的视觉元素。参加者自然拍照分享，活动本身就是品牌传播。', tags: ['杯测活动','极简布置','豆卡设计','自然传播'] },
+      { img: PEX(374040), store: '%Arabica 京都门店限定工作坊', source: '小红书 · 日本', desc: '京都东山店不定期举办的限定活动：手冲工作坊+日本茶道体验+限定甜品。活动空间就在日常运营的咖啡馆内，不额外搭建，但通过灯光和布品变化营造活动氛围。', tags: ['限定工作坊','日常空间变身','茶道体验','灯光切换氛围'] },
+      { img: PEX(1695053), store: 'Grid Coffee 产地溯源分享会', source: '小红书 · 北京', desc: '邀请咖啡产地庄园主/生豆商分享，配合纪录片放映+产地杯测。活动视觉采用地理+网格元素，现场陈列产地照片和生豆样本，让消费者"看见"供应链。', tags: ['产地溯源','纪录片+杯测','地理元素','看见供应链'] },
+      { img: PEX(302902), store: 'Metal Hands 手冲冠军分享会', source: '小红书 · 北京', desc: '邀请CBC/CBrC冠军咖啡师分享手冲技巧。活动不追求规模而追求深度——每场仅10-15人，每位参加者都能上手实操。视觉克制——手写海报+简单桌花+冠军签名豆卡。', tags: ['冠军分享','小规模深度','手写海报','签名豆卡'] },
+      { img: PEX(312419), store: 'BASAO 茶×咖啡跨界品鉴', source: '小红书 · 厦门', desc: '茶与咖啡的对比品鉴活动：同款豆子分别用茶道和手冲两种方式萃取。中式茶席+手冲台的并置构成了独特的视觉场景。活动视觉融合茶道美学与咖啡美学。', tags: ['茶咖跨界','对比品鉴','双美学融合','独特场景'] }
+    ]
+  },
+  {
+    id: 'poster', label: '宣发海报设计',
+    desc: '小红书封面、抖音封面、公众号推文图、活动海报、新品发布视觉等',
+    items: [
+      { img: PEX(1695052), store: 'O.P.S. Cafe 小红书封面系列', source: '小红书 · 上海', desc: '上海咖啡界小红书封面天花板。每季特调的封面大片：咖啡液滴落瞬间的特写+手写体风味标注+大片留白。统一竖构图、统一色调、统一字体，形成强烈的品牌视觉记忆。', tags: ['封面天花板','液滴特写','手写体','竖构图统一'] },
+      { img: PEX(302896), store: '三顿半 返航计划推文', source: '公众号 · 全国', desc: '返航计划每期推文是一次数字叙事实验：产品图+插画动效+活动纪录照+用户生成内容。长图文滑动过程中节奏张弛有度，留白和排版如呼吸般自然。是公众号排版的教科书。', tags: ['长图文','动效+插画','UGC整合','排版如呼吸'] },
+      { img: PEX(324028), store: 'M Stand 抖音封面模板', source: '抖音 · 全国', desc: '短剧感+电影感并存的封面设计：冷色调+强对比度+电影比例裁切。每期新品封面有统一的视觉模板（位置/字体/色调），但又因产品不同而有变化。有辨识度但不无聊。', tags: ['短剧感','电影比例','冷色调','模板+变化'] },
+      { img: PEX(312418), store: 'Blue Bottle 品牌海报系统', source: 'Instagram · 全球', desc: '蓝瓶海报的"不变"哲学：大面积留白+精致产品图+蓝色logo+最少的文字。全球所有门店的海报都遵循同一套视觉规范，一致的输出建立了坚实的品牌认知。"不需要多说"。', tags: ['大面积留白','全球统一','最少文字','不变哲学'] },
+      { img: PEX(3747568), store: 'Seesaw 艺术季联名海报', source: '小红书 · 多城', desc: '每季与不同艺术家合作的联名海报：插画+咖啡元素+艺术字体。海报本身是值得收藏的艺术印刷品，消费者愿意贴在家里墙上——品牌因而获得了持续的居家曝光。', tags: ['艺术季','插画联名','可收藏','居家曝光'] },
+      { img: PEX(683772), store: '%Arabica Instagram 视觉系统', source: 'Instagram · 全球', desc: 'Arabica的Instagram是品牌视觉教科书：统一的白色/冷色调+几何构图+大量留白。照片以建筑空间+产品特写+咖啡师肖像三类交替发布，节奏感和呼吸感完美。', tags: ['白冷色调','几何构图','三类交替','节奏呼吸'] },
+      { img: PEX(374040), store: '永璞咖啡 石端正节日海报', source: '小红书 · 全国', desc: '石端正IP每逢节日必有海报：春节舞狮、中秋赏月、端午划龙舟...石狮子穿上各种节日装扮的插画海报，萌趣且传播力极强。节日营销的视觉标准答案。', tags: ['IP节日化','节日变装','萌趣传播','视觉标准答案'] },
+      { img: PEX(1695053), store: 'Grid Coffee 网格元素海报', source: '小红书 · 北京', desc: '所有海报延续网格视觉基因：网格线+留白+产品图。海报中网格可以作为信息框架，也可以作为纯装饰元素。灵活但始终保持品牌识别度。', tags: ['网格基因','信息框架','灵活统一','品牌识别'] },
+      { img: PEX(302902), store: 'Nod Cafe 黑胶夜活动海报', source: '小红书 · 上海', desc: '手绘丝网印刷风格+黑胶唱片元素+荧光色点缀。与店内极繁主义风格高度一致，海报本身就是墙上的装饰品。每次活动海报的风格统一但内容各异。', tags: ['丝网印刷风','黑胶元素','极繁主义','海报即装饰'] },
+      { img: PEX(312419), store: 'Koffee Mameya 日式排版海报', source: 'Instagram · 日本', desc: '竖排日文+英文混排+大量留白+单色调。日式排版的极简美学在海报中发挥到极致——文字的大小、间距、位置都经过精密计算。极简但不冷，有温度的信息传达。', tags: ['竖排混排','精密排版','日式极简','有温度'] }
+    ]
+  },
+  {
+    id: 'tableware', label: '餐具设计',
+    desc: '刀叉勺、托盘、盘子、甜品架等餐具选品，影响堂食体验的质感和出片效果',
+    items: [
+      { img: PEX(1695052), store: 'Blue Bottle 木质托盘系统', source: '小红书 · 上海/东京', desc: '标志性蓝瓶木托盘+白瓷盘+不锈钢刀叉的三件套组合。木质纹理的温润与陶瓷、金属的冷感形成对比美学。托盘角落的蓝色logo是出片的关键视觉锚点。', tags: ['木托盘','白瓷+不锈钢','对比美学','蓝标锚点'] },
+      { img: PEX(302896), store: 'Nod Cafe 上海 混搭餐具', source: '小红书 · 上海', desc: '不规则手工陶瓷盘+黄铜刀叉+复古玻璃杯，极繁主义下的精致细节。每一件餐具都是独立选品，产地和工艺各不相同，但放在一起意外和谐——"混而不乱"的选品功力。', tags: ['手工陶瓷','黄铜','混搭选品','混而不乱'] },
+      { img: PEX(324028), store: '%Arabica 不锈钢镜面托盘', source: 'Instagram · 日本', desc: '极简不锈钢托盘+%logo，冰冷工业感与温热咖啡形成对比。托盘的镜面效果让咖啡杯的倒影成为画面的一部分——设计本身就在帮助顾客构图。', tags: ['不锈钢托盘','镜面倒影','对比美学','帮助构图'] },
+      { img: PEX(312418), store: 'Challe Kyoto 日墨融合餐具', source: 'Dezeen · 日本', desc: '日式漆器+墨西哥手工陶碗+铜质刀叉。餐具本身就是装置艺术品，每件都讲述日墨文化融合的故事。托盘以日本传统柿涩涂装工艺处理，色泽深邃。', tags: ['漆器+陶碗','日墨融合','柿涩涂装','装置级'] },
+      { img: PEX(3747568), store: 'Hasami 波佐见烧 全系列', source: 'Instagram · 日本', desc: 'Blue Bottle御用品牌Hasami的全系列餐具：从咖啡杯到餐盘到碗到酱油碟，统一粗陶质感+现代造型。模块化设计让不同尺寸的器皿可以叠放收纳。', tags: ['波佐见烧','粗陶质感','模块化','叠放收纳'] },
+      { img: PEX(683772), store: 'Kinto 玻璃+不锈钢系列', source: 'Instagram · 日本', desc: 'Kinto的餐具系列以透明玻璃+拉丝不锈钢为主材，极简到没有任何多余线条。滤杯、分享壶、奶缸、糖罐...每个单品都值得单独陈列，组合在一起更有力量。', tags: ['玻璃+不锈钢','极简线条','单品即展品','组合力量'] },
+      { img: PEX(374040), store: 'Seesaw 木+白瓷+绿标系统', source: '小红书 · 多城', desc: '浅色木托盘+白色陶瓷+绿色logo点缀，温暖亲近的调性。甜品架采用多层木结构，配合绿植和鹅卵石装饰，让下午茶摆盘自然出片。', tags: ['浅木+白瓷','绿标点缀','多层甜品架','自然出片'] },
+      { img: PEX(1695053), store: 'M Stand 灰银金属托盘', source: '小红书 · 上海', desc: '深灰色金属托盘+哑光银刀叉，延续冷感工业美学。金属的冰冷质感与咖啡的温热形成感官对比，托盘造型极简利落，不抢产品风头但自成风格。', tags: ['金属托盘','哑光银','冷感工业','不抢风头'] },
+      { img: PEX(302902), store: 'Fuglen 复古搪瓷系列', source: 'Instagram · 挪威/日本', desc: '北欧复古搪瓷盘+搪瓷杯，蓝白/奶油配色。搪瓷材质轻便、耐用、不怕摔，且自带上世纪60年代的怀旧质感。在日式空间中呈现独特的北欧复古风情。', tags: ['搪瓷','北欧复古','轻便耐用','怀旧质感'] },
+      { img: PEX(312419), store: 'La Cabra 丹麦极简餐具', source: 'Instagram · 丹麦', desc: '哑光黑色陶瓷+浅灰釉面+原木餐具，北欧"hygge"美学的完美呈现。每一件餐具的触感都被反复打磨——不只是好看，拿在手里的重量和温度都刚刚好。', tags: ['哑黑陶+原木','hygge美学','触感设计','温度刚刚好'] }
+    ]
+  },
+  {
+    id: 'teaset', label: '茶具选品',
+    desc: '不同茶类对应的壶/杯选品参考，秋山有度日间咖啡+夜间茶酒模式的重要视觉维度',
+    items: [
+      { img: PEX(1695052), store: 'Metal Hands 北京 盖碗咖啡', source: '小红书 · 北京', desc: '中式盖碗+意式浓缩的创意混搭，景德镇定制青花/龙泉青瓷盖碗。传统器型赋予咖啡新的文化语境，是"用中国方式喝咖啡"的标杆案例。盖碗的选择（材质/釉色/大小）是视觉关键。', tags: ['盖碗+浓缩','景德镇定造','青花/龙泉','中式咖啡'] },
+      { img: PEX(302896), store: 'BASAO 厦门 茶具系统', source: '小红书 · 厦门', desc: '极简透明玻璃壶+白瓷品茗杯+原木托盘，让茶汤颜色成为视觉焦点。不同茶类（绿茶/乌龙/红茶）搭配不同器型的玻璃壶，专业且出片。茶具选品如科学实验般精密。', tags: ['玻璃+白瓷','茶汤色为王','按茶选器','精密选品'] },
+      { img: PEX(324028), store: 'UID CAFE 成都 盖碗混搭', source: '小红书 · 成都', desc: '美式复古空间里用盖碗喝咖啡，文化穿越感极强。盖碗选择白瓷素面（不带花纹），与美式复古空间的暗调形成鲜明对比——盖碗的白是空间里唯一的亮色。', tags: ['白瓷盖碗','美式复古','文化穿越','明暗对比'] },
+      { img: PEX(312418), store: '藏绿 成都 藏式茶具', source: '小红书 · 成都', desc: '藏式黑陶罐+牦牛铜壶+木碗，藏文化与咖啡/茶的深度融合。每一件茶具都是藏族手工艺人制作，黑陶表面的手工痕迹和铜壶的包浆质感在镜头下格外迷人。', tags: ['藏式黑陶','牦牛铜壶','手工痕迹','民族文化'] },
+      { img: PEX(3747568), store: '芦田家 上海 日式茶具', source: '小红书 · 上海', desc: '日本手作急须壶+常滑烧+抹茶碗，侘寂美学贯彻到底。素朴的手作质感在镜头下反而格外突出——不完美本身就是美。茶具选择体现"用之美"的日式生活哲学。', tags: ['手作茶壶','抹茶碗','侘寂','用之美'] },
+      { img: PEX(683772), store: '%Arabica 京都 抹茶碗', source: '小红书 · 日本', desc: '京都门店限定抹茶体验中使用的京烧·清水烧抹茶碗，搭配%logo的茶筅和茶杓。传统京都陶艺+现代极简品牌logo的融合，东西方美学的交汇点。', tags: ['京烧·清水烧','抹茶碗','传统+现代','东西交汇'] },
+      { img: PEX(374040), store: 'Challe Kyoto 日墨茶器', source: '小红书 · 日本', desc: '日本铁瓶+墨西哥陶杯的混搭使用。泡茶用日本南部铁器，饮茶用墨西哥手作陶杯——两种文化在茶汤中相遇。选品体现了主理人对不同文化器物的深厚理解。', tags: ['铁瓶+陶杯','日墨混搭','文化理解','容器叙事'] },
+      { img: PEX(1695053), store: '开吉茶馆 上海 工业风茶器', source: '小红书 · 上海', desc: '年轻人排队的茶馆：工业风空间中使用极简玻璃茶器+不锈钢壶。去掉一切传统茶具的装饰元素，只保留最核心的泡茶功能。让喝茶变得"酷"起来。', tags: ['工业风','玻璃+不锈钢','去装饰化','喝茶变酷'] },
+      { img: PEX(302902), store: '一介·巷子里 成都 社区茶具', source: '小红书 · 成都', desc: '社区咖啡馆的茶具选品随性但有温度：老式搪瓷杯+旧货市场淘来的陶壶+手作茶杯。每件器具有自己的故事，和顾客聊着聊着就会自然聊到"这个杯子是从哪来的"。', tags: ['搪瓷杯','旧货市场','每件有故事','社区温度'] },
+      { img: PEX(312419), store: 'Aesop 茶道仪式茶具', source: 'Instagram · 全球', desc: 'Aesop门店的茶道仪式体验：使用日本备前烧+现代陶艺组合。粗粝的陶土质感和Aesop的琥珀色瓶身形成视觉呼应。茶具选品体现了"疗愈"的品牌核心。', tags: ['备前烧','粗粝陶土','疗愈感','品牌呼应'] }
+    ]
+  },
+  {
+    id: 'productimg', label: '产品图片参考',
+    desc: '产品名称+对应拍摄风格参考，为后期产品照提供明确的方向和灵感',
+    items: [
+      { img: PEX(1695052), store: 'O.P.S. Cafe 特调俯拍风格', source: '小红书 · 上海', desc: '每季特调都有一套完整的拍摄方案：正俯拍（展示分层）+侧逆光（展示通透感）+液滴瞬间（动感）。产品名用手写体标注在照片空白处，信息与美学的完美平衡。', tags: ['俯拍+逆光','液滴瞬间','手写体标注','信息美学平衡'] },
+      { img: PEX(302896), store: '三顿半 产品阵列拍摄', source: '小红书 · 全国', desc: '小罐咖啡的拍摄教科书：纯色背景+1-6号依次排列+大面积留白。色彩饱和度低但层次丰富（灰/米/卡其/浅棕），极简但不无聊。俯拍是主要角度，强调秩序感。', tags: ['纯色背景','编号排列','低饱和','秩序感'] },
+      { img: PEX(324028), store: '%Arabica 拿铁拉花特写', source: 'Instagram · 全球', desc: '标志性的拉花特写+%logo杯入镜+黄金比例构图。背景永远虚化但保留空间信息（木桌纹理/窗边光影）。拿铁的颜色和杯子的白色形成画面中最干净的对比。', tags: ['拉花特写','logo入镜','黄金比例','背景虚化'] },
+      { img: PEX(312418), store: 'M Stand 曲奇杯拍摄角度', source: '小红书 · 上海', desc: '曲奇拿铁的拍摄有最佳角度：侧面45°俯拍，同时展示拉花+曲奇边缘+桌面光影。巧克力涂层在自然光下的哑光质感是画面的视觉焦点。', tags: ['侧45°俯拍','展示三层信息','哑光质感','最佳角度'] },
+      { img: PEX(3747568), store: 'Blue Bottle 手冲纪实风格', source: '小红书 · 全球', desc: '手冲过程的纪实抓拍：水流注入瞬间+蒸汽升腾+咖啡师的手部特写。不刻意摆拍，但每个画面都经过精心构图。暖调自然光+浅景深，画面安静但有力量。', tags: ['纪实抓拍','水流蒸汽','精心构图','安静有力量'] },
+      { img: PEX(683772), store: 'Seesaw 分层饮品逆光', source: '小红书 · 多城', desc: '分层创意咖啡的最佳拍摄方式：逆光+微距。光线穿过不同密度的液体层，呈现出油画般的色彩渐变。杯壁的水珠在逆光下晶莹剔透，增加画面丰富度。', tags: ['逆光+微距','色彩渐变','油画质感','水珠增色'] },
+      { img: PEX(374040), store: 'Koffee Mameya 暗调摆拍', source: '小红书 · 日本', desc: '暗木桌面+侧光+深色背景，咖啡的琥珀色泽在暗调中格外突出。构图极度克制——画面中通常只有1-2个元素。暗调不是"黑"，是"让光线只照亮最重要的东西"。', tags: ['暗调','侧光','琥珀突出','光线聚焦'] },
+      { img: PEX(1695053), store: 'Onibus Coffee 暖调日系', source: '小红书 · 日本', desc: '暖黄自然光+浅木色桌面+柔和阴影。整体色调偏暖偏亮但不刺眼，画面有一种"午后阳光"的温柔感。产品融入生活场景（旁边可能有一本翻开的书/一只手），不刻意。', tags: ['暖黄自然光','浅木色','午后温柔','生活场景'] },
+      { img: PEX(302902), store: 'Fuglen 复古胶片风', source: '小红书 · 挪威/日本', desc: '刻意做旧的胶片质感：低对比度+颗粒感+偏暖偏绿的色调。照片看起来像从旧相册里翻出的70年代咖啡店记录，复古不是"做旧"而是"时间感"。', tags: ['胶片质感','低对比+颗粒','偏暖绿','时间感'] },
+      { img: PEX(312419), store: 'La Cabra 北欧极简摆拍', source: '小红书 · 丹麦', desc: '极简到极致的摆拍风格：纯白/浅灰背景+单一产品+极简构图+最小化阴影。画面中没有任何多余的干扰，让人完全聚焦于产品本身。克制不是"少"，是"精准"。', tags: ['白灰背景','单一产品','零干扰','精准克制'] }
+    ]
+  },
+  {
+    id: 'menu', label: '菜单设计',
+    desc: '纸质菜单、黑板菜单、电子菜单、小程序菜单等，是顾客决策的关键触点',
+    items: [
+      { img: PEX(1695052), store: 'O.P.S. Cafe 季节凸版菜单', source: '小红书 · 上海', desc: '每季菜单使用不同纸张+不同印刷工艺+不同配色。凸版印刷+手工棉纸+手写体风味描述，菜单本身就是一件可收藏的印刷品。折叠式设计，展开后是一张小型海报。', tags: ['凸版印刷','手工棉纸','每季换纸','菜单=收藏品'] },
+      { img: PEX(302896), store: 'Blue Bottle 黑板手绘菜单', source: '小红书 · 上海', desc: '手工绘制的黑板菜单，粉笔字工整又不失温度。每次更新豆单/新品时，黑板画也相应更新。手绘的"不完美"恰是机器印刷无法复制的温度。', tags: ['黑板手绘','粉笔字','手作温度','随更新变化'] },
+      { img: PEX(324028), store: 'M Stand 单页卡片菜单', source: '小红书 · 上海', desc: 'A6尺寸单页卡片式菜单：正面产品名+价格+极简图标（咖啡因/甜度/温度），背面品牌slogan+二维码。字体极细但辨识度高，留白充足让阅读无压力。', tags: ['A6卡片','极细字体','留白','阅读无压力'] },
+      { img: PEX(312418), store: '%Arabica 全球统一菜单板', source: '小红书 · 全球', desc: '白底黑字的极简菜单板，全球所有门店字体和排版完全统一。只有产品名+价格，没有任何描述或修饰。"清晰和一致就是最好的设计"。', tags: ['白底黑字','全球统一','极致简洁','一致性即设计'] },
+      { img: PEX(3747568), store: 'Nod Cafe 极繁拼贴菜单', source: '小红书 · 上海', desc: '手绘插画+拼贴+印章+手写字体的极繁菜单，每一页都像独立杂志的内页。极繁但不混乱——每个视觉元素都有存在的理由，色彩虽多但调性统一。', tags: ['手绘拼贴','印章字','独立杂志风','极繁不乱'] },
+      { img: PEX(683772), store: 'Seesaw 折叠手册菜单', source: '小红书 · 多城', desc: '三折页手册式菜单：封面是当季艺术联名插画，内页是产品介绍+风味轮+品牌故事。纸张选用环保再生纸，触感温润。折叠后不占桌面空间，展开后信息丰富。', tags: ['三折手册','艺术联名封面','环保再生纸','折叠收纳'] },
+      { img: PEX(374040), store: 'Koffee Mameya 卷轴式菜单', source: 'Instagram · 日本', desc: '和风卷轴式菜单，用毛笔手写今日提供的豆单。卷轴展开的过程本身就是一种仪式——"今天有什么豆子？打开看看"。每次去都可能看到不同的豆单和不同的笔迹。', tags: ['卷轴','毛笔手写','展开即仪式','日日不同'] },
+      { img: PEX(1695053), store: 'Fuglen 复古报纸风菜单', source: 'Instagram · 挪威/日本', desc: '菜单设计成老式报纸的版式：大标题+分栏排版+黑白印刷+纸浆色底。翻看菜单就像在读一份咖啡主题的老报纸，功能性与故事感兼得。', tags: ['老报纸版式','分栏排版','黑白印刷','故事感'] },
+      { img: PEX(302902), store: 'Onibus Coffee 木板菜单', source: 'Instagram · 日本', desc: '将今日菜单直接丝印在木板上，挂在吧台后方。原木肌理+深色丝印，质朴但有质感。木板菜单不会轻易更换，所以上面的信息都是"今日精选"——有筛选才有信任。', tags: ['木板丝印','原木肌理','今日精选','不轻易更换'] },
+      { img: PEX(312419), store: 'Challe Kyoto 日墨双语菜单', source: 'Dezeen · 日本', desc: '日文+西班牙文双语菜单，设计和纸封套+手工装订。每种饮品的描述都是一首简短的诗（日文俳句+西班牙语短诗），菜单不只是点餐工具，而是一本小诗集。', tags: ['双语菜单','和纸封套','饮品即诗','菜单=诗集'] }
+    ]
+  },
+  {
+    id: 'interior', label: '店内美陈 / 软装',
+    desc: '墙面、绿植、装置艺术、灯光氛围、家具选品等空间美学，是最核心的"出片"要素',
+    items: [
+      { img: PEX(1695052), store: 'Blue Bottle 上海西岸梦中心店', source: 'ArchDaily · 上海', desc: 'Atelier Tao+C设计，原上海水泥厂旧址改造。内部搭建两片"帐篷"——由两根略倾斜的木柱撑起，将空间一分为二。预制混凝土构件拼接成吧台和长凳，工业记忆与当代极简的完美平衡。木格栅过滤后的天光洒入空间，随时间移动的光影是空间最动人的"软装"。', tags: ['水泥厂改造','帐篷木构','预制混凝土','移动光影'] },
+      { img: PEX(302896), store: 'Dark Hill 北京 阴翳美学', source: 'Dezeen · 北京', desc: '2025年Dezeen Awards获奖作品，灵感来自谷崎润一郎《阴翳礼赞》。暗色不是"黑"——是层层叠叠的深灰、深棕、墨绿，光线被精确控制在需要照亮的位置。每一面墙、每一个角落都经得起镜头特写，被誉为"北京最出片的咖啡空间"。', tags: ['阴翳美学','Dezeen奖','暗色层次','精确控光'] },
+      { img: PEX(324028), store: 'Nod Cafe 上海M50创意园', source: '小红书 · 上海', desc: '极繁主义的狂欢：U形吧台+满墙黑胶唱片+垂吊绿植+霓虹灯管+艺术涂鸦。苏州河畔的露台在黄昏时分是出片圣地。每个角落都是独立的美学场景，顾客可以在同一家店里拍出完全不同的照片。', tags: ['极繁主义','黑胶墙','霓虹+绿植','一店多景'] },
+      { img: PEX(312418), store: 'Circle 16 成都 法式复古', source: '小红书 · 成都', desc: '藏在成都老小区的法式复古咖啡馆+古着买手店。复古家具+欧洲古董摆件+时令花艺+古着时装陈列，每个角落都像巴黎电影的场景。每周更换店内花艺和陈列布局，让熟客也有新鲜感。', tags: ['法式复古','古着买手','每周焕新','巴黎电影感'] },
+      { img: PEX(3747568), store: 'Mondoli 成都 暗黑标本', source: '小红书 · 成都', desc: '动物标本+暗黑复古家具+深色丝绒+水晶吊灯+烛光。空间的戏剧性和故事感独树一帜——像走进了维多利亚时代的自然博物馆+古董店+咖啡馆的合体。黄油Dirty是该店的招牌产品。', tags: ['动物标本','暗黑复古','维多利亚风','戏剧空间'] },
+      { img: PEX(683772), store: 'Challe Kyoto 日墨融合', source: 'Dezeen · 日本', desc: '2025年Dezeen Awards最佳咖啡酒吧，由旧木屋改造。深红色柿涩涂装墙面+墨西哥手工瓷砖+日式木格栅+铜质灯具。日墨两种文化在空间中不是"并置"而是"融合"——你无法分辨哪里是日本、哪里是墨西哥。', tags: ['旧屋改造','柿涩涂装','日墨融合','Dezeen奖'] },
+      { img: PEX(374040), store: '%Arabica 京都岚山店', source: 'Instagram · 日本', desc: 'Puddle/加藤匡毅设计，古民家改造的大面积玻璃幕墙咖啡店。纯白人造大理石吧台面向桂川和岚山，四季山景是空间最好的"软装"。室内不做多余的装饰——窗外的自然就是最奢侈的装饰。', tags: ['古民家改造','玻璃幕墙','借景岚山','自然即装饰'] },
+      { img: PEX(1695053), store: 'Seesaw 万科天空之城店', source: '小红书 · 上海', desc: '峻佳设计2024年作品，概念为"绿波"。低饱和度绿+灰色工业风的碰撞，方格贯穿地面、花池、墙面至天花。大量绿植渗透进座位区，玻璃幕墙最大化采光，营造诗意空间。', tags: ['绿波概念','方格贯穿','绿植渗透','现代诗意'] },
+      { img: PEX(302902), store: 'M Stand 武汉国际广场店', source: 'Dezeen · 武汉', desc: '概念"空间站"——银灰色金属曲面+环形灯带+未来感十足的材料使用。咖啡店不再只是"温暖""自然"——前卫冷酷也可以有极强吸引力。金属反光和灯带的交织构成了最独特的打卡画面。', tags: ['空间站概念','银灰金属','环形灯带','未来感'] },
+      { img: PEX(312419), store: 'BASAO 厦门 东方极简', source: '小红书 · 厦门', desc: '大面积落地窗+浅木色+白墙+绿植的极简东方美学空间。没有任何多余装饰，空间的"空"反而成为最强大的视觉语言。茶与咖啡在这个清净的空间中被平等对待。', tags: ['东方极简','浅木白墙','空间留白','茶咖平等'] }
+    ]
+  },
+  {
+    id: 'infocard', label: '产品信息小卡',
+    desc: '桌卡、豆卡、风味描述卡、特调说明卡等，是产品故事的微型载体',
+    items: [
+      { img: PEX(1695052), store: 'Blue Bottle 咖啡豆卡系统', source: '小红书 · 上海/全球', desc: '每款咖啡豆都有独立的豆卡：产区地图插图+风味轮+冲煮参数建议。信息层级分明——产地>豆种>处理法>风味>冲煮建议，读者可以按需获取信息。豆卡排版是精品咖啡界的教科书。', tags: ['产区地图','风味轮','信息层级','豆卡教科书'] },
+      { img: PEX(302896), store: 'Seesaw 彩色风味卡', source: '小红书 · 多城', desc: '彩色风味轮+插画式水果/花香标注，让抽象的风味描述（"佛手柑""茉莉花"）变得可视化。背面是品牌故事+豆子溯源。风味的视觉化表达大幅降低了消费者的理解门槛。', tags: ['彩色风味轮','风味可视化','降低门槛','插画表达'] },
+      { img: PEX(324028), store: 'O.P.S. Cafe 特调说明卡', source: '小红书 · 上海', desc: '每杯特调附赠的手写风格说明卡：创作灵感来源+风味层次分解+最佳饮用方式。卡片就是产品体验的一部分——先读卡再喝咖啡，脑补的风味和实际喝到的风味在脑中交汇。', tags: ['手写风格','灵感故事','风味层次','先读后喝'] },
+      { img: PEX(312418), store: 'M Stand 亚克力透明桌卡', source: '小红书 · 上海', desc: '亚克力透明材质+白色字体，极简现代感。桌卡小巧不占桌面，但信息清晰可见（产品名+价格+推荐指数）。透明材质让它不遮挡桌面纹理和光线，与任何风格的桌面都兼容。', tags: ['亚克力透明','白色字体','不挡桌面','百搭兼容'] },
+      { img: PEX(3747568), store: '%Arabica 全球统一豆卡', source: '小红书 · 全球', desc: '白底+黑字+%logo的极简豆卡，信息极其精简：产地+品种+风味关键词。不多解释，相信顾客的品味。极简的豆卡与品牌极简的整体视觉语言保持高度一致。', tags: ['白底黑字','信息极简','相信顾客','品牌一致'] },
+      { img: PEX(683772), store: 'Grid Coffee 网格纹豆卡', source: '小红书 · 北京', desc: '豆卡延续品牌网格基因——网格线作为信息框架，产区信息+风味数据以网格形式排列。形如实验室的数据记录卡，理性、专业、值得信赖。', tags: ['网格框架','数据记录','实验室风格','理性专业'] },
+      { img: PEX(374040), store: 'Koffee Mameya 手写风味卡', source: 'Instagram · 日本', desc: '咖啡师手写的当日豆单风味卡，每张笔迹都不同。和纸材质+毛笔/钢笔手写+当日日期印章。手写的不完美让每张卡都独一无二——"今天为你写这张卡的是这位咖啡师"。', tags: ['手写当日','和纸+印章','笔迹各异','人味连接'] },
+      { img: PEX(1695053), store: 'Onibus Coffee 豆子档案卡', source: 'Instagram · 日本', desc: '像图书馆目录卡一样的豆卡设计：编号、产区、庄园、海拔、处理法、风味...格式化的信息呈现营造出"档案"的严谨感。收集不同豆子的档案卡是熟客的隐藏玩法。', tags: ['图书馆目录卡','档案感','编号系统','收集玩法'] },
+      { img: PEX(302902), store: 'La Cabra 极简风味卡', source: 'Instagram · 丹麦', desc: '正面：豆名+产地，反面：风味描述+冲煮建议，其他什么都没有。北欧极简到极致——不需要花哨的设计，好豆子自己会说话。卡纸选用未漂白的再生纸，触感朴素质感。', tags: ['极简正反','再生纸','好豆会说话','北欧极简'] },
+      { img: PEX(312419), store: 'Metal Hands 盖碗说明卡', source: '小红书 · 北京', desc: '随盖碗咖啡附赠的说明卡：介绍盖碗的历史+为什么用盖碗喝咖啡+此碗的产地/材质/匠人。一张小卡让一杯咖啡有了"文化体验"的厚度，消费者喝完不只是喝了咖啡，还学到了故事。', tags: ['文化说明','盖碗背景','匠人故事','体验厚度'] }
+    ]
+  },
+  {
+    id: 'light-wc', label: '灯光设计 — 卫生间',
+    desc: '卫生间灯光氛围与打卡点设计，最容易被忽略却能体现品牌细节的空间',
+    items: [
+      { img: PEX(1695052), store: 'M Stand 上海 卫生间灯光', source: '小红书 · 上海', desc: '暖色LED灯带+超大圆形镜面+镜背发光logo，卫生间被设计成"自拍空间"。灯光色温控制在3000K左右，在镜子中肤色最自然好看。镜前的亮度足够化妆补妆，灯具位置经过无数次调试。', tags: ['暖色灯带','圆形镜面','背光logo','3000K肤色'] },
+      { img: PEX(302896), store: 'Blue Bottle 裕通店 极简白卫浴', source: '小红书 · 上海', desc: '纯白空间+顶部柔光灯带+无框大镜，没有任何多余元素。灯光均匀无死角分布，随手一拍都是高级感。白色瓷砖选用哑光面而非亮光面——不反光不刺眼，温柔包裹。', tags: ['纯白空间','柔光灯带','均匀布光','哑光瓷砖'] },
+      { img: PEX(324028), store: 'Aesop 东京/首尔 暗调卫浴', source: 'Instagram · 全球', desc: '暗调灯光+黄铜水龙头+黑色大理石台面+标志性琥珀色洗手液。镜前灯的色温和角度经过精密调试，确保人脸在镜中呈现最佳状态。Aesop的卫生间设计是"氛围感卫生间"的全球标杆。', tags: ['暗调','黄铜+黑大理石','精密调光','氛围感标杆'] },
+      { img: PEX(312418), store: 'Nod Cafe 上海 霓虹卫生间', source: '小红书 · 上海', desc: '霓虹灯管+slogan+满墙绿植+复古瓷砖，卫生间变成出片打卡点。霓虹灯的内容每季更换（如"你很好看"→"再来一杯"），顾客自发在卫生间对镜自拍并发布社交平台。', tags: ['霓虹灯管','slogan墙','绿植墙','对镜自拍'] },
+      { img: PEX(3747568), store: 'Dark Hill 北京 暗黑卫浴', source: '小红书 · 北京', desc: '整体暗色调+单点射灯照向洗手台+黄铜圆镜。光线被精确控制在洗手和照镜子的位置——其他地方"让它暗着"。暗不是目的，"让亮的地方更有意义"才是。', tags: ['暗色调','单点射灯','精确控光','暗得有道理'] },
+      { img: PEX(683772), store: 'Challe Kyoto 和风卫浴灯光', source: 'Dezeen · 日本', desc: '日式灯笼改造的吊灯+铜镜+暖黄间接光。灯光透过和纸散发出的柔和光晕，让整个卫生间笼罩在温暖的黄调中。竹+木+铜的材质配合暖光，创造出"禅意卫生间"的新定义。', tags: ['和风灯笼','和纸光晕','暖黄间接光','禅意'] },
+      { img: PEX(374040), store: 'Mondoli 成都 暗黑水晶灯', source: '小红书 · 成都', desc: '小型水晶吊灯+暗红色墙面+复古黄铜镜框+大理石台面。延续店内暗黑复古的整体调性，卫生间不因为是"功能空间"而降级设计标准。', tags: ['水晶吊灯','暗红墙面','复古黄铜','不降级'] },
+      { img: PEX(1695053), store: 'Circle 16 成都 复古壁灯', source: '小红书 · 成都', desc: '古董黄铜壁灯+暖黄灯泡+花卉壁纸+复古椭圆镜。法式浪漫延续到卫生间的每个角落，灯光如烛光般摇曳温暖。在这里对镜自拍自带法式滤镜。', tags: ['古董壁灯','花卉壁纸','法式浪漫','自拍滤镜'] },
+      { img: PEX(302902), store: '%Arabica 京都 极简镜面+灯带', source: '小红书 · 日本', desc: '极简到"什么都没有"：白色墙面+镜面+隐藏式LED灯带+%logo。灯光从镜面边缘均匀散发，人物站在镜前轮廓清晰柔和。极致简约但拍照效果出奇的好。', tags: ['隐藏灯带','镜面发光','极简极致','轮廓光'] },
+      { img: PEX(312419), store: 'Seesaw 上海 绿植+环形灯镜', source: '小红书 · 上海', desc: '环绕镜子的暖色LED灯带（如化妆镜）+墙面绿植+深绿瓷砖。镜前的"环形光"让面部光线均匀无死角——是经过化妆镜灵感启发的设计。绿植在暖光下特别出片。', tags: ['环形灯镜','化妆镜灵感','绿植+暖光','无死角光线'] }
+    ]
+  },
+  {
+    id: 'light-table', label: '灯光设计 — 咖啡桌',
+    desc: '咖啡桌区域的灯光氛围，直接影响顾客的停留时长和拍照欲望',
+    items: [
+      { img: PEX(1695052), store: 'Dark Hill 北京 舞台聚光', source: 'Dezeen · 北京', desc: '每张咖啡桌上方有独立可调角度的射灯，光线精确打在桌面中央的咖啡杯上，周围自然暗下来。每杯咖啡都像舞台上的主角——桌面的光影对比极度出片。"让光线只为咖啡服务"。', tags: ['独立射灯','舞台聚光','光影对比','咖啡为主角'] },
+      { img: PEX(302896), store: '%Arabica 京都岚山 自然光', source: 'Instagram · 日本', desc: '大面积落地窗引入自然天光+桂川水面反射的光线。白天不需要任何人工照明——窗外的自然光就是最好的灯光设计。傍晚时分灯光渐亮，从白天模式无缝切换到夜间模式。', tags: ['落地窗+天光','水面反射','零人工白天','昼夜双模式'] },
+      { img: PEX(324028), store: 'Blue Bottle 西岸 木格栅光影', source: '小红书 · 上海', desc: '木格栅天花板过滤后的柔光洒在桌面上，随着时间移动的光斑成为空间中最动人的动态元素。咖啡杯上的光影变化是镜头最爱捕捉的瞬间——同一张桌子上午和下午拍出完全不同的照片。', tags: ['木格栅柔光','光斑移动','时间动态','早晚不同'] },
+      { img: PEX(312418), store: 'Challe Kyoto 间接暖光', source: 'Dezeen · 日本', desc: '暖色间接光从下方打在吧台上+铜质吊灯从上方补光，咖啡师的手和器具在光下形成戏剧性剪影。光源全部隐藏——你感受到光但看不到灯，空间被温柔地包裹在琥珀色光晕中。', tags: ['间接光','下方打光','铜质吊灯','隐藏光源'] },
+      { img: PEX(3747568), store: 'Nod Cafe 上海 霓虹氛围桌', source: '小红书 · 上海', desc: '桌面上方的霓虹灯管提供主题色光（粉/紫/蓝），配合可调亮度的暖色顶灯。根据不同时段切换灯光配方：白天明亮自然、傍晚暖黄柔和、晚间霓虹派对。', tags: ['霓虹灯管','灯光配方','三段切换','日夜不同'] },
+      { img: PEX(683772), store: 'M Stand 轨道射灯+暗桌面', source: '小红书 · 上海', desc: '黑色/深灰桌面+轨道射灯精准照明，灯只照亮桌面而人脸在阴影中——保护隐私的同时让产品成为唯一焦点。冷光色温约4000K，与品牌冷感工业美学统一。', tags: ['轨道射灯','暗桌面','隐私保护','4000K冷光'] },
+      { img: PEX(374040), store: 'Seesaw 绿波光影+植物投影', source: '小红书 · 上海', desc: '灯光穿过绿植在桌面投下摇曳的影子，绿色+灰色空间中光影如同第五维度的装饰。灯具隐藏在植物中——光从叶片间"漏"出来，非常自然。', tags: ['植物投影','绿波光影','隐藏灯具','自然漏光'] },
+      { img: PEX(1695053), store: 'Mondoli 成都 烛光+壁灯', source: '小红书 · 成都', desc: '每桌有独立烛光（真蜡烛或仿真蜡烛）+复古黄铜壁灯提供环境光。烛光的摇曳让暗黑空间多了一层"活"的动态——不是死黑，是"有呼吸的暗"。咖啡上的奶泡在烛光下泛着暖金色。', tags: ['独立烛光','复古壁灯','有呼吸的暗','暖金奶泡'] },
+      { img: PEX(302902), store: 'Circle 16 自然光+复古台灯', source: '小红书 · 成都', desc: '白天靠大面积落地窗的自然光，傍晚每桌点亮复古绿罩台灯（银行灯风格）。从"日光模式"到"台灯模式"的切换本身就是一种场景仪式。台灯的绿色灯罩与店内复古色调呼应。', tags: ['日光→台灯','模式切换','绿罩银行灯','场景仪式'] },
+      { img: PEX(312419), store: 'BASAO 厦门 天光+落地窗', source: '小红书 · 厦门', desc: '天花板大面积天窗引入自然光，光线从上方均匀洒落。所有桌面都选用了浅色木材——最大程度反射和漫射光线，让空间始终明亮通透。"不需要灯光设计师，只需要好的建筑师"。', tags: ['天窗天光','均匀洒落','浅木反射','建筑即灯光'] }
+    ]
+  },
+  {
+    id: 'music', label: '音乐 / 演出视觉',
+    desc: '演出海报、歌单卡、舞台背景、氛围视觉等，秋山有度晚间 livehouse 模式的直接参考',
+    items: [
+      { img: PEX(1695052), store: 'Nod Cafe 上海 黑胶之夜', source: '小红书 · 上海', desc: '定期黑胶音乐会的完整视觉输出：手绘丝网印刷风演出海报+黑胶封套展示墙+现场DJ台装饰+氛围灯光记录。活动后有专属歌单卡片供顾客带走——实体歌单的质感让音乐体验可触摸。', tags: ['黑胶之夜','手绘海报','封套展示墙','实体歌单'] },
+      { img: PEX(302896), store: '一介·巷子里 成都 民谣弹唱夜', source: '小红书 · 成都', desc: '社区咖啡馆的民谣演出：暖调木质小舞台+手写歌单+蜡烛环绕+蒲团坐垫。不做大不做炫——小空间里的温暖音乐聚会，视觉上强调"亲近"和"在家听朋友唱歌"的感觉。', tags: ['民谣弹唱','手写歌单','蜡烛环绕','亲近感'] },
+      { img: PEX(324028), store: 'Blue Note × 精品咖啡跨界', source: '小红书 · 上海/北京', desc: '国际知名爵士俱乐部与精品咖啡品牌的跨界活动：蓝调海报+黑胶元素+定制咖啡鸡尾酒杯。两种文化的视觉碰撞——爵士的"蓝"与咖啡的"棕"在画面中并置。', tags: ['爵士×咖啡','蓝调海报','咖啡鸡尾酒','蓝+棕配色'] },
+      { img: PEX(312418), store: 'Fuglen 东京 爵士黑胶夜', source: 'Instagram · 日本', desc: '挪威传奇咖啡馆在东京的定期爵士乐之夜。视觉输出延续Fuglen的北欧复古风格：老式唱片机+复古海报+烛光+威士忌杯。白天咖啡→夜晚威士忌+爵士的模式是秋山有度的直接参考对象。', tags: ['爵士黑胶','北欧复古','咖啡→酒','模式直接参考'] },
+      { img: PEX(3747568), store: 'Challe Kyoto 日墨音乐之夜', source: 'Dezeen · 日本', desc: '定期举办的日墨融合音乐活动：墨西哥吉他+日本三味线的即兴合奏。活动视觉融合了墨西哥亡灵节的色彩和日本侘寂的克制——绚丽但不浮躁。', tags: ['日墨音乐','吉他×三味线','亡灵节色彩','绚丽+克制'] },
+      { img: PEX(683772), store: 'Mondoli 成都 暗黑电子乐', source: '小红书 · 成都', desc: '动物标本注视下的电子音乐之夜：暗红灯光+实验电子乐+限定暗黑系特调。视觉输出极简——一张黑底+银色字体的海报就足够。空间本身已经是最好的舞台背景。', tags: ['暗黑电子','标本注视','黑底银字','空间即舞台'] },
+      { img: PEX(374040), store: 'UID CAFE 成都 复古摇滚夜', source: '小红书 · 成都', desc: '美式复古咖啡馆里的摇滚演出：复古海报+老式点唱机+皮夹克+机车元素+美式复古字体。音乐活动视觉与空间风格完全统一——不看海报也知道今晚是什么风格。', tags: ['复古摇滚','老式点唱机','美式海报','空间即预告'] },
+      { img: PEX(1695053), store: 'Metal Hands 北京 独立音乐+手冲', source: '小红书 · 北京', desc: '独立音乐人+手冲咖啡师的联名活动：手写歌词卡+手冲参数卡并置呈现。两个"手艺人"在同一空间的对话——音乐人的手写歌词与咖啡师的手写豆卡形成有趣的视觉对应。', tags: ['独立音乐','手艺人对话','歌词卡×豆卡','视觉对应'] },
+      { img: PEX(302902), store: 'Circle 16 法国香颂之夜', source: '小红书 · 成都', desc: '法式咖啡馆里的香颂夜：老式留声机+法国老海报+香颂歌单卡片+红酒+烛光。视觉上极力还原巴黎小酒馆的氛围——昏暗、温暖、亲密。', tags: ['法国香颂','老式留声机','巴黎小酒馆','昏暗亲密'] },
+      { img: PEX(312419), store: 'O.P.S. Cafe × 独立音乐人联名', source: '小红书 · 上海', desc: 'O.P.S.与独立音乐人的季节联名：特调咖啡×原创音乐。每款特调对应一首原创音乐（扫码可听），视觉上将音波图形融入特调说明卡。风味+声音的联觉体验。', tags: ['咖啡×音乐联名','音波图形','扫码听歌','联觉体验'] }
+    ]
+  },
+  {
+    id: 'festival', label: '节庆限定视觉',
+    desc: '节日主题的整套视觉输出（春节/中秋/圣诞/情人节等），是品牌刷新和社交传播的重要节点',
+    items: [
+      { img: PEX(1695052), store: '三顿半 春节限定礼盒', source: '小红书 · 全国', desc: '红色主题+生肖元素融入迷你罐设计，返航计划春节特别版：红色礼盒+限定周边（生肖徽章/红包/对联）。年味与设计感并重——不是"把logo印在红盒子上"那么简单，而是用当代设计语言诠释传统年味。', tags: ['春节生肖','迷你罐+红','返航特别版','当代年味'] },
+      { img: PEX(302896), store: '星巴克 Reserve 圣诞红杯季', source: '小红书 · 全球', desc: '每年圣诞的红杯系列是节庆营销的全球标杆：限定红杯+节日饮品（太妃榛果拿铁等）+门店全套圣诞装饰+员工节日围裙。从产品到空间到人，统一输出圣诞视觉。', tags: ['圣诞红杯','节日装饰','员工围裙','统一输出'] },
+      { img: PEX(324028), store: 'Seesaw 中秋限定', source: '小红书 · 多城', desc: '咖啡月饼礼盒+中秋主题杯套（玉兔/桂花/月亮插画）+门店月亮装置艺术。传统节日的视觉元素被现代设计语言重新演绎——不是传统中秋红，而是低饱和度的月牙黄+深蓝+白。', tags: ['中秋','咖啡月饼','月亮装置','低饱和中秋色'] },
+      { img: PEX(312418), store: 'M Stand 情人节限定', source: '小红书 · 上海', desc: '粉色系限定杯+心形拉花+玫瑰花瓣装饰。限定周边（情侣杯套/对戒钥匙扣）成为情侣社交传播的载体。"情侣一人一杯"的自拍画面在小红书刷屏。', tags: ['粉色系','心形拉花','情侣周边','刷屏传播'] },
+      { img: PEX(3747568), store: 'Blue Bottle 新年限定', source: '小红书 · 全球', desc: '蓝色+金色的新年配色方案，日式注连绳装饰+蓝瓶限定新年包装。"新年蓝"重新定义了新年色——不是传统红，蓝+金同样可以传递新年氛围。融合日式新年习俗与咖啡文化。', tags: ['蓝金新年','注连绳','蓝瓶限定','重新定义新年色'] },
+      { img: PEX(683772), store: '%Arabica 京都 新年限定', source: '小红书 · 日本', desc: '京都门店新年限定：白色杯身+金色%logo+和风杯套。配合京都初诣（新年参拜）的人流，推出限定饮品（抹茶+金箔拿铁）。极简的金色点缀让日常的白杯瞬间有了仪式感。', tags: ['金%logo','和风杯套','金箔拿铁','极简仪式感'] },
+      { img: PEX(374040), store: '永璞咖啡 春节礼盒', source: '小红书 · 全国', desc: '石端正穿上年兽/舞狮装扮的春节限定礼盒，飞碟小盒也变成红色限定版。IP角色+传统节日元素的萌化处理，让春节礼盒不再是"送礼"而是"收藏"。', tags: ['石端正变装','舞狮年兽','飞碟变红','收藏>送礼'] },
+      { img: PEX(1695053), store: 'O.P.S. Cafe 圣诞限定特调', source: '小红书 · 上海', desc: '圣诞季专属特调（热红酒风味+肉桂+橙皮+咖啡）+限定圣诞杯套+专属圣诞明信片。没有大红大绿的传统圣诞配色，而是暖棕+深绿+铜色，是"成年人的圣诞"。', tags: ['圣诞特调','热红酒风味','暖棕深绿','成年人的圣诞'] },
+      { img: PEX(302902), store: 'Onibus Coffee 日本新年限定', source: 'Instagram · 日本', desc: '日式新年限定包装：白+红+金的配色+日式松竹梅纹样+限定豆子。手写"谨贺新年"标签+和纸包装，传统日本新年仪式与现代咖啡文化的融合。', tags: ['日本新年','松竹梅纹','和纸包装','传统+现代'] },
+      { img: PEX(312419), store: 'La Cabra 北欧圣诞限定', source: 'Instagram · 丹麦', desc: '北欧圣诞限定：温暖低饱和度的红+绿+灰配色+蜡烛元素+手绘松枝插图。不是美式的红绿撞色——是北欧人理解的"圣诞温暖"——克制、安静、有火光。', tags: ['北欧圣诞','低饱和红绿','蜡烛元素','克制的温暖'] }
+    ]
+  }
+];
+
+function renderSidebar() {
+  var nav = document.getElementById('sidebarNav');
+  var html = '';
+  for (var i = 0; i < categories.length; i++) {
+    html += '<div class="nav-item' + (i === 0 ? ' active' : '') + '" data-cat="' + categories[i].id + '">'
+      + '<span>' + categories[i].label + '</span>'
+      + '<span class="count">' + categories[i].items.length + '</span>'
+      + '</div>';
+  }
+  nav.innerHTML = html;
+  nav.querySelectorAll('.nav-item').forEach(function(item) {
+    item.addEventListener('click', function() {
+      nav.querySelectorAll('.nav-item').forEach(function(el) { el.classList.remove('active'); });
+      item.classList.add('active');
+      renderContent(item.dataset.cat);
+      document.getElementById('contentArea').scrollTop = 0;
+    });
+  });
+}
+
+function renderContent(catId) {
+  var cat = null;
+  for (var i = 0; i < categories.length; i++) { if (categories[i].id === catId) { cat = categories[i]; break; } }
+  if (!cat) return;
+  var area = document.getElementById('contentArea');
+  var itemsHtml = '';
+  for (var j = 0; j < cat.items.length; j++) {
+    var item = cat.items[j];
+    var pc = 'platform-website';
+    if (item.source.indexOf('小红书') >= 0) pc = 'platform-xiaohongshu';
+    else if (item.source.indexOf('抖音') >= 0) pc = 'platform-douyin';
+    else if (item.source.indexOf('点评') >= 0) pc = 'platform-dianping';
+    else if (item.source.indexOf('Instagram') >= 0) pc = 'platform-instagram';
+    else if (item.source.indexOf('Pinterest') >= 0) pc = 'platform-pinterest';
+    else if (item.source.indexOf('Behance') >= 0) pc = 'platform-behance';
+    else if (item.source.indexOf('Dezeen') >= 0 || item.source.indexOf('ArchDaily') >= 0) pc = 'platform-dezeen';
+    var tagsHtml = '';
+    if (item.tags) {
+      tagsHtml = '<div class="card-tags">';
+      for (var t = 0; t < item.tags.length; t++) { tagsHtml += '<span class="card-tag">' + item.tags[t] + '</span>'; }
+      tagsHtml += '</div>';
+    }
+    itemsHtml += '<div class="card">'
+      + '<div class="card-image-wrap" data-img="' + item.img + '" data-info="' + item.store + ' — ' + item.desc + '">'
+      + '<img src="' + item.img + '" alt="' + item.store + '" loading="lazy">'
+      + '<div class="zoom-hint">🔍</div>'
+      + '</div>'
+      + '<div class="card-body">'
+      + '<div class="card-store">' + item.store + '</div>'
+      + '<span class="card-platform ' + pc + '">' + item.source + '</span>'
+      + '<div class="card-desc">' + item.desc + '</div>'
+      + tagsHtml
+      + '</div></div>';
+  }
+  area.innerHTML = '<div class="category-title">' + cat.label + '</div>'
+    + '<div class="category-desc">' + cat.desc + ' · 共 ' + cat.items.length + ' 个参考案例</div>'
+    + '<div class="cards-grid">' + itemsHtml + '</div>';
+  area.querySelectorAll('.card-image-wrap').forEach(function(wrap) {
+    wrap.addEventListener('click', function() {
+      document.getElementById('modalImg').src = wrap.dataset.img;
+      document.getElementById('modalInfo').textContent = wrap.dataset.info;
+      document.getElementById('modalOverlay').classList.add('active');
+    });
+  });
+}
+
+document.getElementById('modalClose').addEventListener('click', function() {
+  document.getElementById('modalOverlay').classList.remove('active');
+});
+document.getElementById('modalOverlay').addEventListener('click', function(e) {
+  if (e.target === this) this.classList.remove('active');
+});
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') document.getElementById('modalOverlay').classList.remove('active');
+});
+
+renderSidebar();
+renderContent(categories[0].id);
+</script>
+</body>
+</html>
